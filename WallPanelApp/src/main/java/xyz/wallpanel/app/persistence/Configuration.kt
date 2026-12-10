@@ -370,6 +370,13 @@ constructor(private val context: Context, private val sharedPreferences: SharedP
         get() = this.sharedPreferences.getBoolean(PREF_SICP_AUTO_SCREEN_POWER, false)
         set(value) = this.sharedPreferences.edit().putBoolean(PREF_SICP_AUTO_SCREEN_POWER, value).apply()
 
+    // Direct backlight control via a root exploit (see RootHelper/RootBacklightController),
+    // bypassing SICP screen-power so the touch digitizer stays alive while the screen is off.
+    // Takes priority over sicpAutoScreenPower when enabled.
+    var rootBacklightEnabled: Boolean
+        get() = this.sharedPreferences.getBoolean(PREF_ROOT_BACKLIGHT_ENABLED, false)
+        set(value) = this.sharedPreferences.edit().putBoolean(PREF_ROOT_BACKLIGHT_ENABLED, value).apply()
+
     // LED strip control, driven over SICP. wledSimulationEnabled and ledMode are mutually
     // exclusive: enabling one is expected to disable the other.
     var wledSimulationEnabled: Boolean
@@ -473,6 +480,7 @@ constructor(private val context: Context, private val sharedPreferences: SharedP
         const val WEB_SCREEN_SAVER = "https://wallpanel.xyz"
 
         const val PREF_SICP_AUTO_SCREEN_POWER = "pref_sicp_auto_screen_power"
+        const val PREF_ROOT_BACKLIGHT_ENABLED = "pref_root_backlight_enabled"
         const val PREF_WLED_SIMULATION_ENABLED = "pref_wled_simulation_enabled"
         const val PREF_LED_MODE = "pref_led_mode"
         const val PREF_LED_STATIC_ON = "pref_led_static_on"

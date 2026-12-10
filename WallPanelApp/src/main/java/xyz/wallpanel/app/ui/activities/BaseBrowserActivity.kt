@@ -48,6 +48,7 @@ import xyz.wallpanel.app.network.WallPanelService.Companion.BROADCAST_TOAST_MESS
 import xyz.wallpanel.app.persistence.Configuration
 import xyz.wallpanel.app.utils.DialogUtils
 import xyz.wallpanel.app.utils.LedController
+import xyz.wallpanel.app.utils.RootBacklightController
 import xyz.wallpanel.app.utils.ScreenUtils
 import xyz.wallpanel.app.utils.SicpClient
 import javax.inject.Inject
@@ -317,17 +318,29 @@ abstract class BaseBrowserActivity : DaggerAppCompatActivity() {
         }
     }
 
-    /** Marks the panel active for LedController and, if enabled, powers the display back on over SICP. */
+    /**
+     * Marks the panel active for LedController and, if enabled, powers the display back on.
+     * Root backlight control (direct sysfs, leaves touch alive) takes priority over SICP
+     * screen power (which also disables the touch digitizer on this hardware) when both are on.
+     */
     private fun wakePanel() {
-        if (LedController.setPanelActive(true) && configuration.sicpAutoScreenPower) {
-            SicpClient.screenOn()
+        if (LedController.setPanelActive(true)) {
+            if (configuration.rootBacklightEnabled) {
+                RootBacklightController.setPanelBacklight(true)
+            } else if (configuration.sicpAutoScreenPower) {
+                SicpClient.screenOn()
+            }
         }
     }
 
-    /** Marks the panel inactive for LedController and, if enabled, powers the display off over SICP. */
+    /** Marks the panel inactive for LedController and, if enabled, powers the display off. */
     private fun sleepPanel() {
-        if (LedController.setPanelActive(false) && configuration.sicpAutoScreenPower) {
-            SicpClient.screenOff()
+        if (LedController.setPanelActive(false)) {
+            if (configuration.rootBacklightEnabled) {
+                RootBacklightController.setPanelBacklight(false)
+            } else if (configuration.sicpAutoScreenPower) {
+                SicpClient.screenOff()
+            }
         }
     }
 

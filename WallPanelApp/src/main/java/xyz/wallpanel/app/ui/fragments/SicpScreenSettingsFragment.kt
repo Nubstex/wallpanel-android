@@ -29,11 +29,13 @@ import dagger.android.support.AndroidSupportInjection
 import xyz.wallpanel.app.R
 import xyz.wallpanel.app.persistence.Configuration
 import xyz.wallpanel.app.ui.activities.SettingsActivity
+import xyz.wallpanel.app.utils.RootHelper
 import xyz.wallpanel.app.utils.SicpClient
 
 class SicpScreenSettingsFragment : BaseSettingsFragment() {
 
     private var autoPowerPreference: SwitchPreference? = null
+    private var rootBacklightPreference: SwitchPreference? = null
 
     override fun onAttach(context: Context) {
         AndroidSupportInjection.inject(this)
@@ -68,6 +70,9 @@ class SicpScreenSettingsFragment : BaseSettingsFragment() {
         autoPowerPreference = findPreference<SwitchPreference>(Configuration.PREF_SICP_AUTO_SCREEN_POWER) as SwitchPreference
         autoPowerPreference?.isChecked = configuration.sicpAutoScreenPower
 
+        rootBacklightPreference = findPreference<SwitchPreference>(Configuration.PREF_ROOT_BACKLIGHT_ENABLED) as SwitchPreference
+        rootBacklightPreference?.isChecked = configuration.rootBacklightEnabled
+
         findPreference<Preference>("button_sicp_screen_on")?.onPreferenceClickListener =
             Preference.OnPreferenceClickListener {
                 SicpClient.screenOn()
@@ -85,6 +90,19 @@ class SicpScreenSettingsFragment : BaseSettingsFragment() {
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
         if (key == Configuration.PREF_SICP_AUTO_SCREEN_POWER) {
             configuration.sicpAutoScreenPower = autoPowerPreference?.isChecked ?: false
+        } else if (key == Configuration.PREF_ROOT_BACKLIGHT_ENABLED) {
+            val enabled = rootBacklightPreference?.isChecked ?: false
+            configuration.rootBacklightEnabled = enabled
+            if (enabled) {
+                val context = requireContext().applicationContext
+                Thread {
+                    val rooted = RootHelper.isRooted()
+                    activity?.runOnUiThread {
+                        val messageRes = if (rooted) R.string.toast_root_backlight_ready else R.string.toast_root_backlight_not_provisioned
+                        Toast.makeText(context, messageRes, Toast.LENGTH_LONG).show()
+                    }
+                }.start()
+            }
         }
     }
 }

@@ -32,6 +32,12 @@
             android:title="@string/title_sicp_auto_screen_power"
             android:summary="@string/summary_sicp_auto_screen_power"/>
 
+        <SwitchPreference
+            android:defaultValue="false"
+            android:key="pref_root_backlight_enabled"
+            android:title="@string/title_root_backlight_enabled"
+            android:summary="@string/summary_root_backlight_enabled"/>
+
     </PreferenceCategory>
 
 </PreferenceScreen>

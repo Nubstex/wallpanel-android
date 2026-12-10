@@ -48,6 +48,10 @@
     <string name="title_sicp_screen_off">Turn Screen Off</string>
     <string name="title_sicp_auto_screen_power">Auto Power With Screen Saver</string>
     <string name="summary_sicp_auto_screen_power">When active, the panel\'s display is physically turned off (SICP) while the dim screen saver is showing, and back on when woken. Off by default.</string>
+    <string name="title_root_backlight_enabled">Root Backlight Control (keeps touch-wake working)</string>
+    <string name="summary_root_backlight_enabled">Turns the backlight fully off via direct hardware access instead of SICP, so touch still wakes the panel. Requires this device to be rooted once via adb (see the provisioning script); the app then uses that root on its own from then on (but not while a PC\'s adb client is also connected to the device at the same time). Takes priority over Auto Power With Screen Saver when both are on.</string>
+    <string name="toast_root_backlight_ready">Root is available, backlight control is ready</string>
+    <string name="toast_root_backlight_not_provisioned">Not rooted yet - run the provisioning script over adb first</string>
     <string name="toast_sicp_screen_on_sent">Screen on command sent</string>
     <string name="toast_sicp_screen_off_sent">Screen off command sent</string>
     <string name="summary_wled_info">Also publishes an MQTT Light (via the app\'s existing MQTT connection) that Home Assistant will auto-discover - use that instead, since HA\'s own WLED integration is hardcoded to port 80, which Android apps can\'t bind without root. The HTTP server here is for other WLED-compatible clients that do support a custom port, at http://%s:8080.</string>
