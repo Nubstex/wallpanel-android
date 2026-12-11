@@ -128,8 +128,8 @@ object LocalAdbClient {
             // command, so there's no real response that takes anywhere near this long. Failing
             // fast is what makes RootHelper's retry loop actually retry promptly instead of
             // stalling for most of a minute on a single stuck attempt.
-            socket.connect(InetSocketAddress("127.0.0.1", port), 2_000)
-            socket.soTimeout = 3_000
+            socket.connect(InetSocketAddress("127.0.0.1", port), 1_500)
+            socket.soTimeout = 1_000
             val out = DataOutputStream(socket.getOutputStream())
             val input = DataInputStream(socket.getInputStream())
 

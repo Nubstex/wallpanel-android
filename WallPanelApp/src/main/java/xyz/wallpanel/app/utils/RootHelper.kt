@@ -40,8 +40,15 @@ object RootHelper {
     private const val ADB_PORT = 5555
     private const val RUN_AS = "//system/bin/run-as"
     private const val TMP_DIR = "/data/local/tmp"
-    private const val RETRY_ATTEMPTS = 5
-    private const val RETRY_DELAY_MS = 300L
+    // Bounded deliberately low: selfRoot() alone chains two retrying isRooted() checks around
+    // the (non-retried) exploit run, and RootBacklightController retries runAsRoot() again right
+    // after that - all on top of each other on the path from a single touch-wake. With a short
+    // configured inactivityTime (e.g. 15s), too generous a worst case here lets the *next* dim
+    // cycle's sleepPanel() queue up and run right behind a wake that's still catching up,
+    // undoing it. Each retrying{} call's own worst case is RETRY_ATTEMPTS * LocalAdbClient's
+    // socket timeout, plus backoff - keep that well under a typical short inactivityTime.
+    private const val RETRY_ATTEMPTS = 3
+    private const val RETRY_DELAY_MS = 200L
 
     @Synchronized
     fun isRooted(): Boolean {
