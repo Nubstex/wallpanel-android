@@ -96,7 +96,7 @@ class SicpScreenSettingsFragment : BaseSettingsFragment() {
             if (enabled) {
                 val context = requireContext().applicationContext
                 Thread {
-                    val rooted = RootHelper.isRooted()
+                    val rooted = RootHelper.selfRoot(context)
                     activity?.runOnUiThread {
                         val messageRes = if (rooted) R.string.toast_root_backlight_ready else R.string.toast_root_backlight_not_provisioned
                         Toast.makeText(context, messageRes, Toast.LENGTH_LONG).show()

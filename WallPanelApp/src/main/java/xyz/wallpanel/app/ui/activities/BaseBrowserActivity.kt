@@ -324,23 +324,25 @@ abstract class BaseBrowserActivity : DaggerAppCompatActivity() {
      * screen power (which also disables the touch digitizer on this hardware) when both are on.
      */
     private fun wakePanel() {
-        if (LedController.setPanelActive(true)) {
-            if (configuration.rootBacklightEnabled) {
-                RootBacklightController.setPanelBacklight(true)
-            } else if (configuration.sicpAutoScreenPower) {
-                SicpClient.screenOn()
-            }
+        // Backlight/SICP calls run unconditionally, not gated on LedController's own
+        // change-detection: after a process restart, its in-memory panelActive defaults to
+        // true regardless of what the hardware backlight is actually doing (e.g. left off by
+        // root from before the restart) - gating on it left the real hardware state stuck.
+        LedController.setPanelActive(true)
+        if (configuration.rootBacklightEnabled) {
+            RootBacklightController.setPanelBacklight(this, true)
+        } else if (configuration.sicpAutoScreenPower) {
+            SicpClient.screenOn()
         }
     }
 
     /** Marks the panel inactive for LedController and, if enabled, powers the display off. */
     private fun sleepPanel() {
-        if (LedController.setPanelActive(false)) {
-            if (configuration.rootBacklightEnabled) {
-                RootBacklightController.setPanelBacklight(false)
-            } else if (configuration.sicpAutoScreenPower) {
-                SicpClient.screenOff()
-            }
+        LedController.setPanelActive(false)
+        if (configuration.rootBacklightEnabled) {
+            RootBacklightController.setPanelBacklight(this, false)
+        } else if (configuration.sicpAutoScreenPower) {
+            SicpClient.screenOff()
         }
     }
 
