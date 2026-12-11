@@ -86,11 +86,12 @@ $safePackages = @(
     "com.tpv.oobe"
 )
 
-# Only disable these if you're sure you don't use a physical IR remote or anything telephony/SMS
-# related (no SIM is ever installed in this tablet, so this is normally safe too, but it's a
-# deeper framework dependency than the list above).
+# Only disable these if you're sure you don't use anything telephony/SMS related (no SIM is
+# ever installed in this tablet, so this is normally safe too, but it's a deeper framework
+# dependency than the list above). Does NOT include com.iqt.iqqijni.tp.international.rc: despite
+# the name (an IR remote control package), it also provides this device's only on-screen
+# keyboard (.IMEService) - disabling it leaves no way to type anywhere on the device at all.
 $riskierPackages = @(
-    "com.iqt.iqqijni.tp.international.rc",
     "com.android.phone",
     "com.android.providers.telephony",
     "com.android.providers.contacts",

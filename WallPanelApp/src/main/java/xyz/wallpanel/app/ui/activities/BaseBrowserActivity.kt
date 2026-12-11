@@ -182,6 +182,10 @@ abstract class BaseBrowserActivity : DaggerAppCompatActivity() {
         super.onPause()
         val bm = LocalBroadcastManager.getInstance(this)
         bm.unregisterReceiver(mBroadcastReceiver)
+        // Otherwise this keeps ticking in the background while another activity (e.g. Settings)
+        // is in front - which has no screen-saver/wake handling of its own, so if it fires there
+        // the root backlight gets turned off with nothing on screen able to turn it back on.
+        inactivityHandler.removeCallbacks(inactivityCallback)
     }
 
     override fun onStart() {

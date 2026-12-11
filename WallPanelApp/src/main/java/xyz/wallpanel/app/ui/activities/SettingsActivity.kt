@@ -24,6 +24,7 @@ import android.view.MenuItem
 import xyz.wallpanel.app.R
 import xyz.wallpanel.app.persistence.Configuration
 import xyz.wallpanel.app.utils.DialogUtils
+import xyz.wallpanel.app.utils.RootBacklightController
 import dagger.android.support.DaggerAppCompatActivity
 import javax.inject.Inject
 
@@ -46,6 +47,16 @@ class SettingsActivity : DaggerAppCompatActivity() {
         supportActionBar?.title = (getString(R.string.title_settings))
 
         lifecycle.addObserver(dialogUtils)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // This screen has no screen-saver/wake handling of its own (unlike BaseBrowserActivity) -
+        // force the root backlight back on in case it was already off when Settings was opened,
+        // since there'd otherwise be nothing here able to turn it back on again.
+        if (configuration.rootBacklightEnabled) {
+            RootBacklightController.setPanelBacklight(this, true)
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
